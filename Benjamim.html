@@ -1421,6 +1421,36 @@ body.sheet-ui {
  #strikeFoot #strikePreview {font-size:13px;gap:4px 10px}
 }
 
+
+/* Shared visual language for the manager, character sheets and pickers. */
+.kindCard.kindCard, #playBody .record.kindCard, #pickerList button.kindCard, #levelPlan article.kindCard {
+  border-inline-start:3px solid var(--kind);
+  background-image:linear-gradient(110deg,color-mix(in srgb,var(--kind) 10%,transparent),transparent 80%);
+  min-width:0;overflow-wrap:anywhere
+}
+.kindCard .kindTitle,button.kindTitle {line-height:1.45}
+.kindCard .kindIcon {width:23px;height:23px;display:inline-block;vertical-align:middle;flex-shrink:0;
+ margin-right:8px;color:var(--kind);fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.kindCard .kindTitle small, #pickerList .kindTitle small, .initialPanel .kindCard summary small {
+ display:block;color:var(--kind);font-size:12px;line-height:1.5;margin:4px 0 0 32px;font-weight:500
+}
+.kindCard[open],.kindCard:focus-within {border-color:var(--kind)}
+#libraryResults .kindCard .kindTitle {color:var(--kind)}
+#levelPlan details.characterStory,.characterStory.characterStory {
+ padding:0;border:none;background:none;min-width:0;margin:6px 0;box-shadow:none
+}
+.characterStory.characterStory summary, #levelPlan .characterStory summary {
+ cursor:pointer;color:#dcc7ff;font-size:13px;font-weight:600;line-height:1.5;padding:7px 10px;
+ background:#a682eb13;border:1px solid #aa85e64a;border-radius:7px
+}
+.characterStory[open] summary {background:#a682eb28}
+.characterStory.characterStory p,#levelPlan .characterStory p {
+ font-size:14px;line-height:1.6;border-left:2px solid #b590e5;padding:0 12px;margin:12px 0;color:#e5dfef
+}
+.chosenGear {display:grid;grid-template-columns:1fr auto;gap:3px 8px;align-items:center;margin:6px 0;padding:9px 12px;border:1px solid var(--edge);border-radius:8px}
+.chosenGear small {grid-column:1;padding-left:32px}
+.chosenGear button {grid-column:2;grid-row:1/3}
+
   </style>
 </head>
 <body data-motion="on">
@@ -2183,6 +2213,101 @@ body.sheet-ui {
       ability.conditions=[rule.path,rule.origin,rule.nex&&'NEX '+rule.nex+'%',rule.group==='reacao'&&'Reação especial de defesa'].filter(Boolean).join(' · ')||rule.className||rule.kind||''
       legacyBookCards.set(ability.name,saved)
     }
+    // src/js/apresentacao.js
+// Shared by the manager and the self-contained character sheets.
+globalThis.VigiliaCards = (() => {
+  const stories = {
+    "Acadêmico": "Você era um pesquisador ou professor universitário. De forma proposital ou não, seus estudos tocaram em assuntos misteriosos e chamaram a atenção da Ordo Realitas.",
+    "Agente de Saúde": "Você era um profissional da saúde, como um enfermeiro, farmacêutico, médico, psicólogo ou socorrista, treinado no atendimento e cuidado de pessoas. Você pode ter sido surpreendido por um evento paranormal durante o trabalho ou mesmo cuidado de um agente da Ordem em uma emergência, que ficou surpreso com o quão bem você lidou com a situação.",
+    "Amnésico": "Você perdeu a maior parte da memória. Sabe apenas o próprio nome, ou nem isso. Sua amnésia pode ser resultado de um trauma paranormal ou mesmo de um ritual. Talvez você tenha sido vítima de cultistas? Talvez você tenha sido um cultista? Seja como for, hoje a Ordem é a única família que conhece. Quem sabe, cumprindo missões, você descubra algo sobre seu passado.",
+    "Artista": "Você era um ator, músico, escritor, dançarino, influenciador… Seu trabalho pode ter sido inspirado por uma experiência paranormal do passado e o que o público acha que é pura criatividade, a Ordem sabe que tem um lado mais sombrio.",
+    "Atleta": "Você competia em um esporte individual ou coletivo, como natação ou futebol. Seu desempenho pode ser fruto de uma influência paranormal que nem mesmo você conhecia ou você pode ter se envolvido em algum evento relacionado ao Outro Lado em uma de suas competições.",
+    "Chef": "Você é um cozinheiro amador ou profissional. Talvez trabalhasse em um restaurante, talvez simplesmente gostasse de cozinhar para a família e amigos. Como sua comida fez com que você se envolvesse com o paranormal? Ninguém sabe. Mas os outros agentes adoram quando você vai para a missão!",
+    "Criminoso": "Você vivia uma vida fora da lei, seja como mero batedor de carteiras, seja como membro de uma facção criminosa. Em algum momento, você se envolveu em um assunto da Ordem — talvez tenha roubado um item amaldiçoado? A organização, por sua vez, achou melhor recrutar seus talentos do que ter você como um estorvo.",
+    "Cultista Arrependido": "Você fez parte de um culto paranormal. Talvez fossem ignorantes iludidos, que acreditavam estar contatando entidades benevolentes. Talvez soubessem exatamente o que estavam fazendo. Seja como for, algo abriu seus olhos e agora você luta pelo lado certo — embora carregue para sempre traços de sua vida pregressa. Outros membros da Ordem podem desconfiar de sua conversão e você sabe que precisará se esforçar para conquistar a confiança de todos.",
+    "Desgarrado": "Você não vivia de acordo com as normas da sociedade. Podia ser um eremita, uma pessoa em situação de rua ou simplesmente alguém que descobriu o paranormal e abandonou sua rotina — sabendo o quão frágil era a existência humana, não conseguia simplesmente continuar indo para o trabalho todo dia. De qualquer forma, a vida sem os confortos modernos o deixou mais forte.",
+    "Engenheiro": "Enquanto os acadêmicos estão preocupados com teorias, você coloca a mão na massa, seja como engenheiro profissional, seja como inventor de garagem. Provavelmente você criou algum dispositivo paranormal que chamou a atenção da Ordem.",
+    "Executivo": "Você possuía um trabalho de escritório em uma grande empresa, banco ou corporação. Era um administrador, advogado, contador ou de qualquer outra profissão que lida com papelada e burocracia. Sua vida era bastante normal, até que você descobriu algo que não devia. Talvez o sucesso da empresa residisse em um ritual? Talvez toda a corporação fosse fachada para um culto e o presidente, um líder cultista envolvido com entidades paranormais? Após essa descoberta, você foi recrutado pela Ordem e trocou seu trabalho de escritório por missões de campo — hoje, sua vida é tudo, menos normal.",
+    "Investigador": "Você era um investigador do governo, como um perito forense ou policial federal, ou privado, como um detetive particular. Pode ter tido contato com o paranormal em algum caso ou ter sido recrutado pela Ordem por suas habilidades de resolução de mistérios.",
+    "Lutador": "Você pratica uma arte marcial ou esporte de luta, ou cresceu em um bairro perigoso onde aprendeu briga de rua. Já quebrou muitos ossos, tanto seus quanto dos outros. Pode ter conhecido a Ordem após um torneio secreto envolvendo entidades do Outro Lado ou ter sido recrutado pela sua capacidade de luta.",
+    "Magnata": "Você possui muito dinheiro ou patrimônio. Pode ser o herdeiro de uma família antiga ligada ao oculto, ter criado e vendido uma empresa e decidido usar sua riqueza para uma causa maior, ou ter ganho uma loteria após inadvertidamente escolher números amaldiçoados que formavam um ritual.",
+    "Mercenário": "Você é um soldado de aluguel, que trabalha sozinho ou como parte de alguma organização que vende serviços militares. Escoltas e assassinatos fizeram parte de sua rotina por tempo o suficiente para você se envolver em alguma situação com o paranormal.",
+    "Militar": "Você serviu em uma força militar, como o exército ou a marinha. Passou muito tempo treinando com armas de fogo, até se tornar um perito no uso delas. Acostumado a obedecer ordens e partir em missões, está em casa na Ordo Realitas. O inimigo é diferente, mas um tiro bem dado continua resolvendo o problema.",
+    "Operário": "Pedreiro, industriário, operador de máquinas em uma fábrica… Você passou uma parte de sua vida em um emprego braçal, desempenhando atividades práticas que lhe deram uma visão pragmática do mundo. Sua rotina mundana, entretanto, foi confrontada de alguma forma pelo paranormal, e você não consegue mais esquecer tudo que viu sobre os mistérios do mundo.",
+    "Policial": "Você fez parte de uma força de segurança pública, civil ou militar. Em alguma patrulha ou chamado se deparou com um caso paranormal e sobreviveu para contar a história.",
+    "Religioso": "Você é devoto ou sacerdote de uma fé. Independentemente da religião que pratica, se dedica a auxiliar as pessoas com problemas espirituais. A partir disso, teve contato com o paranormal, o que fez com que fosse convocado pela Ordem.",
+    "Servidor Público": "Você possuía carreira em um órgão do governo, lidando com burocracia e atendendo pessoas. Sua rotina foi quebrada quando você viu que o prefeito era um cultista ou que a câmara de vereadores se reunia à noite para realizar rituais. Quando os próprios representantes do povo estão dispostos a sacrificá-lo para entidades malignas, onde reside nossa esperança? Hoje, você sabe a resposta para essa pergunta: na Ordo Realitas.",
+    "Teórico da Conspiração": "A humanidade nunca pisou na lua. Reptilianos ocupam importantes cargos públicos. A Terra é plana… E secretamente governada pelos Illuminati. Você sabe isso tudo, pois investigou a fundo esses importantes assuntos. Quando sua pesquisa esbarrou no paranormal, você foi recrutado. Na Ordem, sua loucura determinação será usada para um bom propósito.",
+    "Trabalhador Rural": "Você trabalhava no campo ou em áreas isoladas, como fazendeiro, pescador, biólogo, veterinário… Você se acostumou com o convívio com a natureza e os animais e talvez tenha ouvido uma ou outra história de fantasmas ao redor da fogueira. Em algum momento da sua vida, porém, descobriu que muitas dessas histórias são verdadeiras.",
+    "Trambiqueiro": "Uma vida digna exige muito trabalho, então é melhor nem tentar. Você vivia de pequenos golpes, jogatina ilegal e falcatruas. Certo dia, enganou a pessoa errada; no dia seguinte, se viu servindo à Ordem. Pelo menos agora tem a chance de usar sua lábia para o bem.",
+    "Universitário": "Você era aluno de uma faculdade. Em sua rotina de estudos, provas e festas, acabou descobrindo algo — talvez um livro amaldiçoado na antiga biblioteca do campus? Por seu achado, foi convocado pela Ordem. Agora, estuda com mais afinco: nesse novo curso, ouviu dizer que as provas podem ser mortais.",
+    "Vítima": "Em algum momento de sua vida — infância, juventude ou início da vida adulta — você encontrou o paranormal… E a experiência não foi nada boa. Você viu os espíritos dos mortos, foi atacado por uma entidade ou mesmo foi sequestrado para ser sacrificado em um ritual impedido no último momento. A experiência foi traumática, mas você não se abateu; em vez disso, decidiu lutar para impedir que outros inocentes passem pelo mesmo. E, já tendo sido vítima do paranormal, se tornou habilidoso em evitar perigos.",
+    "Aniquilador": "Você é treinado para abater alvos com eficiência e velocidade. Suas armas são suas melhores amigas e você cuida tão bem delas quanto de seus companheiros de equipe. Talvez até melhor.",
+    "Atirador de Elite": "Um tiro, uma morte. Ao contrário dos combatentes, você é perito em neutralizar ameaças de longe, terminando uma briga antes mesmo que ela comece. Você trata sua arma como uma ferramenta de precisão, sendo capaz de executar façanhas incríveis.",
+    "Comandante de Campo": "Sem um oficial uma batalha não passa de uma briga de bar. Você é treinado para coordenar e auxiliar seus companheiros em combate, tomando decisões rápidas e tirando melhor proveito da situação e do talento de seus aliados.",
+    "Conduíte": "Você domina os aspectos fundamentais da conjuração de rituais e é capaz de aumentar o alcance e velocidade de suas conjurações. Conforme sua conexão com as entidades paranormais aumenta você se torna capaz de interferir com os rituais de outros ocultistas.",
+    "Flagelador": "Dor é um poderoso catalisador paranormal e você aprendeu a transformá-la em poder para seus rituais. Quando se torna especialmente poderoso, consegue usar a dor e o sofrimento de seus inimigos como instrumento de seus rituais ocultistas.",
+    "Graduado": "Você foca seus estudos em se tornar um conjurador versátil e poderoso, conhecendo mais rituais que os outros ocultistas e sendo capaz de torná-los mais difíceis de serem resistidos. Seu objetivo é desvendar e dominar os segredos do Outro Lado, custe o que custar.",
+    "Guerreiro": "Você treinou sua musculatura e movimentos a ponto de transformar seu corpo em uma verdadeira arma. Com golpes corpo a corpo tão poderosos quanto uma bala, você enfrenta inimigos sem medo.",
+    "Infiltrador": "Você é um perito em infiltração e sabe neutralizar alvos desprevenidos sem causar alarde. Combinando talento acrobático, destreza manual e conhecimento técnico você é capaz de superar qualquer barreira de defesa, mesmo quando a missão parece impossível.",
+    "Intuitivo": "Assim como combatentes treinam seus corpos para resistir a traumas físicos, você preparou sua mente para resistir aos efeitos do Outro Lado. Seu foco e força de vontade fazem com que você expanda os limites de suas capacidades paranormais.",
+    "Lâmina Paranormal": "Alguns ocultistas preferem ficar fechados em suas bibliotecas estudando livros e rituais. Outros preferem investigar fenômenos paranormais em sua fonte. Já você, prefere usar o paranormal como uma arma. Você aprendeu e dominou técnicas de luta mesclando suas habilidades de conjuração com suas capacidades de combate.",
+    "Médico de Campo": "Você é treinado em técnicas de primeiros socorros e tratamento de emergência, o que torna você um membro valioso para qualquer grupo de agentes. Ao contrário dos profissionais de saúde convencionais, você está acostumado com o campo de batalha e sabe tomar decisões rápidas no meio do caos. Especial: para escolher esta trilha, você precisa ser treinado em Medicina. Para usar as habilidades desta trilha, você precisa possuir um kit de medicina.",
+    "Negociador": "Você é um diplomata habilidoso e consegue influenciar outras pessoas, seja por lábia ou intimidação. Sua capacidade de avaliar situações com rapidez e eficiência pode tirar o grupo de apuros que nem a mais poderosa das armas poderia resolver.",
+    "Operações Especiais": "Você é um combatente eficaz. Suas ações são calculadas e otimizadas, sempre antevendo os movimentos inimigos e se posicionando da maneira mais inteligente no campo de batalha.",
+    "Técnico": "Sua principal habilidade é a manutenção e reparo do valioso equipamento que seu time carrega em missão. Seu conhecimento técnico também permite que improvise ferramentas com o que tiver à disposição e sabote os itens usados por seus inimigos.",
+    "Tropa de Choque": "Você é duro na queda. Treinou seu corpo para resistir a traumas físicos, tornando-o praticamente inquebrável, e por isso não teme se colocar entre seus aliados e o perigo.",
+    "T.I.": "Programador, engenheiro de software ou simplesmente “o cara da T.I.”, você tem treinamento e experiência para lidar com sistemas informatizados. Seu talento (ou curiosidade exagerada) chamou a atenção da Ordem."
+}
+  function story(parent,name){
+    const text=stories[name]
+    if(typeof text!=='string')return
+    const details=document.createElement('details'), title=document.createElement('summary'), p=document.createElement('p')
+    details.className='characterStory'
+    title.textContent='Ver história · '+name
+    title.setAttribute('aria-label','História de '+name)
+    p.textContent=text
+    details.append(title,p)
+    parent.append(details)
+  }
+  const styles={
+    Sangue:['#ff858d','M12 2C10 6 5 10 5 15a7 7 0 0 0 14 0c0-5-5-9-7-13Z M9 15q0 3 3 3'],
+    Morte:['#d4cfe5','M12 12a2 2 0 1 1-2 2 4 4 0 1 1 4-4 6 6 0 1 1-6 6 8 8 0 1 1 8-8'],
+    Energia:['#c799ff','M14 2 4 14h7l-1 8 10-13h-7Z'],
+    Conhecimento:['#f4cb70','M2 12Q12-2 22 12 12 26 2 12Z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0'],
+    Medo:['#f1f1ff','M12 2 2 20h20Z M12 9v5m0 3v.2'],
+    Ritual:['#c5adff','M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3Z'],
+    Armas:['#ffac80','M7 14 18 3h3v3L10 17 M4 12l8 8 M3 21l5-5'],
+    Munições:['#f4ca80','M4 20V9l3-6 3 6v11Zm10 0V9l3-6 3 6v11ZM4 10h6m4 0h6M4 17h6m4 0h6'],
+    Proteções:['#86c7ff','M12 2 3 6v5q1 7 9 11 8-4 9-11V6Z M12 6v11'],
+    Acessórios:['#6edcba','M3 9 8 4h8l5 5-9 12Z M3 9h18M8 9l4 12 4-12'],
+    Paranormal:['#d8a4ff','M12 2 3 18h18Z M12 9v5m-2-2h4'],
+    Amaldiçoados:['#ff8eb9','M4 4l16 16M20 4 4 20M12 2l8 10-8 10-8-10Z'],
+    Equipamentos:['#95d4cb','M4 21V10a8 8 0 0 1 16 0v11ZM8 21v-8h8v8M10 7h4']
+  }
+  function decorate(box,head,x){
+    const ritual=x.group==='rituais'
+    const elements=[x.element].flat().filter(Boolean)
+    const type=x.kind||''
+    const key=ritual?(elements.length===1?elements[0]:'Ritual'):
+      /amaldiç/i.test(type)||x.group==='maldicoes'?'Amaldiçoados':
+      /paranorm|ritual/i.test(type)?'Paranormal':
+      /muniç/i.test(type)||/^(balas|cartuchos|flechas)/i.test(x.name)?'Munições':
+      x.group==='armas'?'Armas':x.group==='acessorios'?'Acessórios':type
+    const [color,path]=Object.hasOwn(styles,key)?styles[key]:styles[ritual?'Ritual':'Equipamentos']
+    box.classList.add('kindCard')
+    box.style.setProperty('--kind',color)
+    head.classList.add('kindTitle')
+    const ns='http://www.w3.org/2000/svg'
+    const svg=document.createElementNS(ns,'svg'),shape=document.createElementNS(ns,'path')
+    svg.setAttribute('viewBox','0 0 24 24')
+    svg.setAttribute('aria-hidden','true')
+    svg.setAttribute('class','kindIcon')
+    shape.setAttribute('d',path)
+    svg.append(shape);head.prepend(svg)
+  }
+  return {story,decorate}
+})();
     // src/js/armazenamento.js
     // Armazenamento local e elementos da interface
     let storageOK = true;
@@ -4748,7 +4873,7 @@ body.sheet-ui {
           card.dataset.item=index;
           const details = el('details');
           const summary = el('summary', item.name);
-          summary.prepend(icon('bag'));
+          VigiliaCards.decorate(card,summary,item);
           const info = el('small');
           summary.append(info);
           details.append(summary, el('p', item.description || 'Sem descrição.', 'note'));
@@ -5795,7 +5920,7 @@ body.sheet-ui {
     function standardRitualCard(item){
       const card=el('details',undefined,'record sheet-card')
       const title=el('summary',item.name)
-      title.prepend(icon('spark'))
+      VigiliaCards.decorate(card,title,{...item,group:'rituais'})
       const elements=Array.isArray(item.element)?item.element:[item.element]
       title.append(el('small',['Rituais',...elements,item.circle&&'Círculo '+item.circle,
         costKnown(item.cost)?item.cost+' PE':'',item.id&&progress.active.includes(item.id)&&'Ativo'].filter(Boolean).join(' · ')))
@@ -6064,6 +6189,7 @@ body.sheet-ui {
           const sources = collectionKeys(item).map(k => collections[k]).join(' + ');
           const choice = button(item.name,()=>preview(item.id,true));
           choice.dataset.entry=item.id;
+          if(item.group==='rituais'||isGear(item))VigiliaCards.decorate(choice,choice,item);
           choice.append(el('small',[selected && 'Na ficha',sources,item.className,item.path,
             ...tagValues(item,'element'),item.circle && 'Círculo '+item.circle,item.kind].filter(Boolean).join(' · ')));
           optionsList.append(choice);
@@ -6073,6 +6199,8 @@ body.sheet-ui {
             !['classes','trilhas','origens','modificacoes'].includes(item.group) && !consultationOnly(item.group) && !isGear(item) ? 'PE por confirmar' : '';
           card.append(el('small',[sources,groups[item.group],selected ? 'Na ficha' : ''].filter(Boolean).join(' · ')),
             el('h3',item.name),el('small',[pe,item.formula,active ? 'Ativo' : '',...info].filter(Boolean).join(' · ')));
+          if(item.group==='rituais'||isGear(item))VigiliaCards.decorate(card,card.querySelector('h3'),item);
+          if(['origens','trilhas'].includes(item.group))VigiliaCards.story(card,item.name);
           const data = item.references?.[0].data;
           if (data?.poder) card.append(el('p','Poder de origem · ' + data.poder.nome));
           if (data?.habilidades) card.append(el('p',data.habilidades.map(h => h.nome).join(' · '),'note'));
@@ -7018,6 +7146,8 @@ body.sheet-ui {
       const paths=refs.filter(x=>x.group==='trilhas'&&same(x.className,cl.name));
       const specialist=cl.name==='Especialista', occult=cl.name==='Ocultista';
       note([cl.name,character.origin,path||'Trilha por indicar'].filter(Boolean).join(' · '));
+      VigiliaCards.story(root,character.origin);
+      VigiliaCards.story(root,path);
       const stats=el('div',undefined,'levelStats');
       stats.setAttribute('aria-live','polite');
       root.append(stats);
@@ -7083,7 +7213,11 @@ body.sheet-ui {
           }
           function describe(x,parent,expanded){
             const {brief,full,tags}=info(x);
-            parent.append(el('strong',x.label||x.name));
+            const heading=el('strong',x.label||x.name);
+            parent.append(heading);
+            if(x.group==='trilhas')VigiliaCards.story(parent,x.name);
+            if(x.group==='rituais')VigiliaCards.decorate(parent,heading,x);
+            if(key==='utility')VigiliaCards.decorate(parent,heading,extras.inventory[Number(x.id)]);
             if(tags)parent.append(el('small',tags));
             parent.append(el('p',expanded&&full?full:brief));
             if(!expanded&&full&&full!==brief){
