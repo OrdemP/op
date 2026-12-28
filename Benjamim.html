@@ -4642,7 +4642,7 @@ globalThis.VigiliaCards = (() => {
       Object.defineProperty(extras, 'inventory', { enumerable: false, get: () => sheet.inventory });
     for (const item of extras.inventory)
       item.space ??= 1;
-    const inventoryTypes = ['Armas', 'Proteções', 'Componentes ritualísticos', 'Equipamentos', 'Consumíveis', 'Outros objetos', 'Munições', 'Amaldiçoados','Acessórios','Itens paranormais'];
+    const inventoryTypes = ['Armas', 'Proteções', 'Componentes ritualísticos', 'Equipamentos', 'Equipamentos gerais', 'Consumíveis', 'Outros objetos', 'Munições', 'Amaldiçoados','Acessórios','Itens paranormais'];
     const gearGroups=['Armas','Munições','Proteções','Acessórios','Equipamentos gerais','Itens paranormais','Itens amaldiçoados'];
     function gearGroup(item) {
       if (/^(balas|flechas|cartuchos)/i.test(item.name) && ['Consumíveis','Outros objetos','Equipamentos'].includes(item.kind)) return 'Munições';
