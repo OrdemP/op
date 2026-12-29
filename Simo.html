@@ -1461,6 +1461,18 @@ body.sheet-ui {
 .chosenGear small {grid-column:1;padding-left:32px}
 .chosenGear button {grid-column:2;grid-row:1/3}
 
+#libraryResults .ritualReader{line-height:1.55;white-space:normal;margin:.8rem 0;overflow-wrap:anywhere}
+#libraryResults .ritualReader p{color:var(--fg);margin:.42rem 0;white-space:pre-line}
+#libraryResults .ritualReader :is(strong,summary){color:var(--kind,var(--energy))}
+#libraryResults .ritualReader h4{font:bold 1rem Georgia,serif;margin:1.1rem 0 .55rem}
+#libraryResults .ritualReader dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:6px;margin:0}
+#libraryResults .ritualReader dl div,#libraryResults .ritualVersion{border:1px solid var(--line);border-radius:5px;background:#090a103b;padding:8px 10px}
+#libraryResults .ritualReader dt{color:var(--muted);font-size:.84em}
+#libraryResults .ritualReader dd{margin:0;font-weight:600}
+#libraryResults .ritualVersion{margin-bottom:7px}
+#libraryResults .ritualVersion>div{display:flex;flex-wrap:wrap;gap:.3rem;justify-content:space-between}
+#libraryResults .ritualReader>small{display:block;color:var(--muted);margin-top:.7rem}
+
   </style>
 </head>
 <body data-motion="on">
@@ -5861,6 +5873,54 @@ globalThis.VigiliaCards = (() => {
       ["Vomitar Pestes", "Invoca um enxame de criaturas de Sangue junto a ti."],
       ["Zerar Entropia", "O alvo fica paralisado se falhar a resistência."],
     ]);
+    function ritualReader(item){
+      const info=item.ritualInfo, box=el('div',undefined,'ritualReader');
+      const valid=v=>v!=null && !/^(?:—|por confirmar)?$/i.test(String(v).trim());
+      const text=info.description?.trim();
+      const brief=ritualBriefs.get(item.name.split(' · ')[0]);
+      function effect(parent,description){
+        const p=el('p');
+        for(const part of description.split(/(\b\d+d\d+(?:[+-]\d+)?\b|\bDT \d+\b)/gi))
+          p.append(/^(?:\d+d\d+|DT )/i.test(part)?el('strong',part):document.createTextNode(part));
+        parent.append(p);
+      }
+      if(text?.length>320 && brief){
+        effect(box,brief);
+        const more=el('details');
+        more.append(el('summary','Ler descrição completa'));
+        effect(more,text);
+        box.append(more);
+      }else if(text||brief)effect(box,text||brief);
+      const facts=el('dl');
+      const order=['Execução','Alcance','Alvo','Área','Duração','Resistência'];
+      const data=info.facts||{};
+      for(const key of new Set([...order,...Object.keys(data)])){
+        if(!valid(data[key]))continue;
+        const pair=el('div');
+        pair.append(el('dt',key),el('dd',String(data[key])));
+        facts.append(pair);
+      }
+      if(facts.childElementCount)box.append(el('h4','Características'),facts);
+      const base=info.variants?.Normal?.total??item.cost;
+      const title=el('h4','Versões');
+      box.append(title);
+      for(const name of ['Normal','Discente','Verdadeiro']){
+        const v=info.variants?.[name];
+        if(!v&&name!=='Normal')continue;
+        const row=el('div',undefined,'ritualVersion'),head=el('div');
+        const cost=v?.total??(name==='Normal'?base:null);
+        head.append(el('b',name));
+        if(valid(cost))head.append(el('strong',cost+' PE'+(v?.extra>0?' (+'+v.extra+')':'')));
+        row.append(head);
+        if(valid(v?.effect)&&v.effect.trim()!==text){
+          const desc=v.effect.trim();
+          effect(row,desc.charAt(0).toUpperCase()+desc.slice(1));
+        }
+        box.append(row);
+      }
+      box.append(el('small',['Livro 1.3',info.page&&'p. '+info.page,item.pdf&&'PDF p. '+item.pdf,info.estado].filter(Boolean).join(' · ')));
+      return box;
+    }
     function ritualOverview(item){
       const name=item.name.split(' · ')[0];
       const info=item.ritualInfo||item;
@@ -6223,11 +6283,14 @@ globalThis.VigiliaCards = (() => {
           const data = item.references?.[0].data;
           if (data?.poder) card.append(el('p','Poder de origem · ' + data.poder.nome));
           if (data?.habilidades) card.append(el('p',data.habilidades.map(h => h.nome).join(' · '),'note'));
-          if (item.description || !data || Object.hasOwn(data,'descricao') || item.validation==='descricao_em_falta')
+          const structured=item.group==='rituais'&&item.ritualInfo;
+          if(structured)card.append(ritualReader(item));
+          else if (item.description || !data || Object.hasOwn(data,'descricao') || item.validation==='descricao_em_falta')
             card.append(el('p',item.description || 'Descrição por confirmar.','note'));
-          if (data && data.pre_requisitos === null) card.append(el('p','Pré-requisitos por confirmar.','note'));
+          if (!structured && data && data.pre_requisitos === null) card.append(el('p','Pré-requisitos por confirmar.','note'));
           if (missing.length) card.append(el('p','Requisitos em falta · ' + missing.join(' · '),'error'));
           if (native) card.append(el('small','Integrado nos controlos da personagem. A seleção guarda uma referência, sem repetir o efeito.'));
+          if(!structured){
           const detail = el('details');
           detail.open=true;
           detail.append(el('summary','Regras e fonte'));
@@ -6244,6 +6307,7 @@ globalThis.VigiliaCards = (() => {
           if (item.references) referenceDetails(detail,item);
           else detail.append(el('small',item.source + ' · Versão ' + item.version + ' · Campos em falta por verificar.'));
           card.append(detail);
+          }
           const actions = el('div',undefined,'row');
           if (consultationOnly(item.group)) {
             actions.append(el('small','Apenas para consulta.'));
