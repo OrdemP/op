@@ -1354,6 +1354,22 @@ body.sheet-ui {
 .guardGrid small {opacity:.85}
 
 #deskDefense #protection:empty {display:none}
+#guardSpells {border:1px solid #ac8ce466;background:#a678ef0d;border-radius:6px;margin:9px 0;padding:9px}
+#guardSpells summary {cursor:pointer;color:#dfcaff;font-weight:600;overflow-wrap:anywhere}
+#guardSpells small {display:block;color:#ccc4d7;line-height:1.45;margin:5px 0}
+.guardSpell {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;border-top:1px solid #ffffff24;padding:12px 0}
+.guardSpell strong,.guardSpell small,.guardSpell details,.guardPreview,.guardSpell button:nth-child(n+4) {grid-column:1/-1}
+.guardSpell strong,.guardPreview {display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.guardSpell strong span,.guardSpell details summary {font-size:12px;font-weight:400}
+.guardSpell.isActive strong span {color:#81e7ba}
+.guardPreview {padding:8px 10px;background:#ffffff09;border-radius:6px;font-size:14px}
+#guardSpells .guardPreview small {width:100%;margin:0}
+#guardSpells select:disabled {opacity:1;color:#ddd}
+.guardChoices {container-type:inline-size;margin-top:8px}
+@container (max-width:380px) {
+  .guardSpell>select,.guardSpell>button {grid-column:1/-1;width:100%}
+}
+#guardSpells button,#guardSpells select {min-width:0;max-width:100%;padding:6px;font-size:13px}
 #guardAuto {font-size:13px;line-height:1.55;margin:9px 0 0;overflow-wrap:anywhere}
 #guardAuto select {max-width:100%;padding:5px;margin:2px 4px 5px 0;font-size:13px}
 
@@ -1364,6 +1380,36 @@ body.sheet-ui {
 .ritualChecks>div:not([hidden]) {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
 .ritualChecks label {display:grid;gap:4px;font-size:13px}
 .ritualChecks input {width:100%}
+.ritualRolls {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
+  padding:10px;margin:10px 0;border:1px solid #ffffff29;border-radius:8px;
+  background:#101117aa;container-type:inline-size
+}
+.ritualRolls>strong {grid-column:1/-1;grid-row:1;align-self:center;padding-right:82px;overflow-wrap:anywhere}
+.ritualRolls>strong span {display:inline-block;margin-left:8px;padding:2px 6px;border-radius:5px;color:#dfcaff;background:#b88aff20;font-size:13px}
+.ritualRolls .ritualChecks {display:contents}
+.ritualRolls .ritualChecks>button:nth-child(2) {
+  grid-column:2;grid-row:1;justify-self:end;min-height:34px;padding:4px 8px;
+  color:#d5c9e6;background:transparent;border-color:transparent;text-decoration:underline
+}
+.ritualRolls .ritualChecks>button:first-child,.ritualRolls .ritualDamage {
+  justify-content:center;text-align:center;min-height:44px;min-width:0;
+  white-space:normal;overflow-wrap:anywhere;padding:8px;font-size:14px;font-weight:600;
+  border-color:#ac8ce477;background:#a678ef19
+}
+.ritualRolls .ritualDamage {background:#ed7d7114;border-color:#ee928866;gap:6px}
+.ritualRolls .ritualDamage b {color:#ffb6ae;margin-left:4px}
+.ritualRolls button:hover {filter:brightness(1.25)}
+.ritualRolls .damageCondition {grid-column:1/-1;color:#d4cedc;line-height:1.4}
+.ritualRolls:not(:has(.ritualDamage)) .ritualChecks>button:first-child,
+.ritualRolls:has(.damageCondition:not(.singleCondition)) .ritualChecks>button:first-child,
+.ritualRolls .damageCondition:not(.singleCondition)+.ritualDamage,
+.ritualRolls:not(:has(.ritualChecks>button)) .ritualDamage {grid-column:1/-1}
+.ritualRolls .singleCondition {order:1}
+@container (max-width:340px) {
+  .ritualRolls .ritualChecks>button:first-child,.ritualRolls .ritualDamage {grid-column:1/-1}
+  .ritualRolls .ritualChecks>div:not([hidden]) {grid-template-columns:minmax(0,1fr)}
+}
 .ritualChecks small {grid-column:1/-1}
 
 .sheet-card:has(>.ritualOverview)>summary small {display:block;margin:4px 0 0 24px}
@@ -3102,7 +3148,8 @@ globalThis.VigiliaCards = (() => {
         const per = p && b > 0 && !['Pontaria', 'Luta'].includes(n) && (!progress.experts.length || progress.experts.includes(n));
         const initiative = initial.profile === 'B' && n === 'Iniciativa' ? 5 : 0;
         const nDice = clamp(values[a] + mode + dice,-98,100);
-        const extra = bonus + initiative + flat;
+        const ritualReflex=n==='Reflexos'?spellGuard().reflex:0;
+        const extra = bonus + initiative + flat + ritualReflex;
         const f = !specialist ? skillFormula(nDice, b + extra) : diceExpr(nDice, b + extra) + (per ? `+1d${p}` : '');
         const cost = per ? (p/2-1) : 0;
         const bt = el('button', undefined, 'skill');
@@ -3121,6 +3168,7 @@ globalThis.VigiliaCards = (() => {
           modifiers.push({ label: n === 'Pontaria' ? 'Treinamento em Pontaria' : 'Treinamento', value: b });
         if (bonus) modifiers.push({label:'Modificador adicional',value:bonus});
         if (initiative) modifiers.push({label:'Iniciativa Aprimorada',value:initiative});
+        if (ritualReflex) modifiers.push({label:'Ritual defensivo',value:ritualReflex});
         if (flat) modifiers.push({label:'Modificadores de testes',value:flat});
         bt.onclick = () => launch(n, f, specialist && n === 'Pontaria' ? 'attack' : 'test', cost, 'quickError', 'skill', {
           modifiers, skillTraining: b,
@@ -3804,6 +3852,7 @@ globalThis.VigiliaCards = (() => {
           const title = el('h3', record.name);
           title.prepend(icon(isPower ? death ? 'skull' : 'spark' : 'route'));
           const label = isPower ? active ? 'Desbloqueado' : 'Bloqueado' : active ? 'Adquirida' : 'Futura';
+          if(isPower && record.kind!=='Ritual')markAbility(card,record)
           const badge = el('span', label, 'record-state' + (active ? ' active' : ''));
           badge.prepend(icon(active ? 'check' : isPower ? 'lock' : 'history'));
           const heading = el('div', undefined, 'heading');
@@ -4602,18 +4651,20 @@ globalThis.VigiliaCards = (() => {
 
     function renderAbilities() {
       $('abilityList').replaceChildren(...sheet.abilities.map((ability, index) => editableCard(ability.name, '', 'spark', card => {
-        const passive = index === 1 || index === 2;
-        const costLabel=passive?'0 PE':index===0 && ['M','B'].includes(initial.profile)
+        const passive = !initial.generic && (index === 1 || index === 2);
+        markAbility(card,ability,passive)
+        const special=index===0 && ['M','B'].includes(initial.profile) && (!initial.generic || ability.name==='Ataque Especial')
+        const costLabel=card.dataset.abilityGroup==='passive'?'0 PE':special
           ? specialCosts() : ability.cost===''?'PE por indicar':ability.cost+' PE';
         card.querySelector('summary').append(el('small',costLabel,'card-detail'));
         if (passive)
           card.querySelector('summary').append(effectStateBadge('passive'));
         card.append(el('p', ability.description || 'Descrição por indicar.', 'note'),
           el('p', ability.conditions || 'Condições por indicar.', 'note'),
-          el('p', passive ? 'Passiva · 0 PE' : index === 0 ? specialCosts()
+          el('p', passive ? 'Passiva · 0 PE' : special ? specialCosts()
             : ability.cost === '' ? 'Custo por indicar' : ability.cost + ' PE', 'note pe-cost'));
         const actions = el('div', undefined, 'row');
-        const linked = initial.profile === 'B' ? [0,3] : initial.profile === 'M' ? [0] : [];
+        const linked = initial.generic ? (special?[0]:[]) : initial.profile === 'B' ? [0,3] : initial.profile === 'M' ? [0] : [];
         if (!passive && !linked.includes(index) && ability.cost > 0) {
           const use = el('button','Usar · ' + ability.cost + ' PE');
           use.onclick = () => ability.formula
@@ -5267,27 +5318,151 @@ globalThis.VigiliaCards = (() => {
       const n=norm(i.name);
       return (isShield(i)?2:n.includes('pesada')?10:n.includes('leve')?5:0)+(reinforced||n.includes('reforcada')?2:0);
     }
+    // Efeitos temporários da sessão. Não alterar equipamento nem os ajustes guardados.
+    const guardSpells=[
+      {name:'Armadura de Sangue',def:[5,10,15],rd:[0,5,10],blood:true},
+      {name:'Embaralhar',def:[6,10,16],copies:true},
+      {name:'Fortalecimento Sensorial',def:[0,0,10],reflex:10},
+      {name:'Salto Fantasma',def:[0,10,0],reflex:10,reaction:true},
+      {name:'Alterar Destino',def:[15,0,0],reaction:true}
+    ]
+    const guardEffects=new Map()
+    function spellGuard(effects=guardEffects){
+      let blood=0,rd=0,def=0,reflex=0
+      for(const [spell,state] of effects){
+        if(spell.blood){
+          blood=spell.def[state.index]
+          rd=spell.rd[state.index]
+        }else{
+          def=Math.max(def,spell.copies?state.copies*2:spell.def[state.index])
+          reflex=Math.max(reflex,spell.reflex||0)
+        }
+      }
+      const armor=wornProtection()
+      const equipment=armorValue(wornProtection(true))+(armor?armorValue(armor):initial.profile==='S'?0:sheet.defense.equipment)
+      return {def:def+(blood?Math.max(0,blood-equipment):0),reflex,rd,blood,equipment}
+    }
+    function renderGuardSpells(){
+      const root=$('guardSpells')
+      if(!root)return
+      const names=new Set(allEntries().filter(x=>x.group==='rituais'&&progress.selected.includes(x.id))
+        .map(x=>norm(x.name.trim())))
+      for(const r of recordsByKey.powers||[])if(r.kind==='Ritual'&&r.state==='unlocked')names.add(norm(r.name.trim()))
+      const oldReflex=spellGuard().reflex
+      const fields=root.querySelector('.guardChoices')
+      fields.replaceChildren()
+      function refresh(){
+        showDefenses()
+        renderSkills()
+      }
+      for(const spell of guardSpells){
+        const key=norm(spell.name)
+        const rule=names.has(key)&&libraryBase.find(x=>x.group==='rituais'&&norm(x.name)===key&&x.ritualInfo)
+        if(!rule){guardEffects.delete(spell);continue}
+        const access=ritualAccessLines(rule)
+        const row=el('div',undefined,'guardSpell')
+        const pick=el('select')
+        pick.setAttribute('aria-label','Versão de '+spell.name)
+        const labels=['Normal','Discente','Verdadeiro']
+        const reasons=[]
+        spell.def.forEach((value,i)=>{
+          if(!value)return
+          const line=access.children[i],available=line.dataset.state==='ok'
+          const variant=rule.ritualInfo.variants[labels[i]]
+          const rd=spell.rd?.[i]
+          const option=new Option([labels[i],variant?.total+' PE','+'+value+' Defesa',rd&&'RD '+rd,spell.reflex&&'+10 Reflexos'].filter(Boolean).join(' · '),i)
+          option.disabled=!available
+          if(!available)reasons.push(labels[i]+' '+line.lastElementChild.textContent)
+          pick.add(option)
+        })
+        const first=[...pick.options].find(o=>!o.disabled)
+        if(![...pick.options].some(o=>!o.disabled&&+o.value===guardEffects.get(spell)?.index))guardEffects.delete(spell)
+        const active=guardEffects.get(spell)
+        pick.value=String(active?.index??first?.value??pick.options[0].value)
+        pick.disabled=!!active||!first
+        const action=el('button',active?(spell.reaction?'Fim do ataque':'Desativar'):'Ativar')
+        action.type='button'
+        action.disabled=!first
+        action.onclick=()=>{
+          const index=+pick.value
+          if(active)guardEffects.delete(spell)
+          else guardEffects.set(spell,{index,copies:spell.def[index]/2})
+          refresh()
+        }
+        const heading=el('strong',spell.name)
+        heading.append(el('span',(active?'Ativo · ':'')+(spell.reaction?'1 ataque':'Cena')))
+        row.classList.toggle('isActive',!!active)
+        row.append(heading,pick,action)
+        if(first){
+          const preview=el('div',undefined,'guardPreview')
+          preview.setAttribute('aria-live','polite')
+          row.append(preview)
+          pick.onchange=()=>{
+            const index=+pick.value
+            const effects=new Map(guardEffects)
+            effects.delete(spell)
+            const before=spellGuard(effects)
+            effects.set(spell,active||{index,copies:spell.def[index]/2})
+            const after=spellGuard(effects)
+            const delta=after.def-before.def
+            const dodge=delta+after.reflex-before.reflex
+            const values=defenses()
+            const stat=(label,current,gain)=>{
+              const start=active?current-gain:current
+              return el('b',label+' '+start+(gain?' → '+(start+gain):''))
+            }
+            preview.replaceChildren(stat('Defesa',values.defense,delta))
+            if(skillConfig('Reflexos').training)preview.append(stat('Esquiva',values.dodge,dodge))
+            if(spell.blood&&after.equipment){
+              const gear=after.equipment
+              preview.append(el('small',after.blood<=gear
+                ? 'A Defesa mantém-se. O equipamento já dá +'+gear+' e o ritual dá +'+after.blood+'. Só conta o maior bónus.'
+                : 'O ritual substitui o +'+gear+' do equipamento por +'+after.blood+'. Ganhas +'+delta+' de Defesa.'))
+            }else if(!delta)preview.append(el('small','Outro ritual já dá um bónus de Defesa igual ou superior.'))
+            if(spell.blood&&after.rd)preview.append(el('small','Resistência '+after.rd+' a balístico, corte, impacto e perfuração.'))
+          }
+          pick.onchange()
+        }
+        if(active&&spell.copies){
+          const lose=el('button','Ataque falhou · perder 1 cópia')
+          lose.type='button'
+          lose.onclick=()=>{if(--active.copies===0)guardEffects.delete(spell);refresh()}
+          row.append(el('small',active.copies+' cópias · +'+active.copies*2+' Defesa se o atacante as vir'),lose)
+        }
+        if(reasons.length){
+          const locked=el('details')
+          locked.append(el('summary',first?'Versões bloqueadas':'Porque está bloqueado?'),...reasons.map(reason=>el('small',reason)))
+          row.append(locked)
+        }
+        fields.append(row)
+      }
+      root.hidden=!fields.childElementCount
+      root.querySelector('.guardClear').hidden=guardEffects.size<2
+      root.querySelector('summary').textContent='Rituais de defesa'+(guardEffects.size?' · '+[...guardEffects.keys()].map(s=>s.name).join(' + '):'')
+      if(oldReflex!==spellGuard().reflex)renderSkills()
+    }
     function defenses(){
       const base=baseDefenses(), g=extras.guard||{};
       const armor=wornProtection();
       // Legacy sheets already include the recorded equipment bonus.
       const recorded=initial.profile==='S'?5:sheet.defense.equipment;
       const add=(g.defense||0)+armorValue(wornProtection(true))+(armor||initial.profile==='S'?armorValue(armor)-recorded:0);
-      return {defense:base.defense+add,
-        dodge:base.dodge+add+(g.dodge||0),
+      const ritual=spellGuard()
+      return {defense:base.defense+add+ritual.def,
+        dodge:base.dodge+add+(g.dodge||0)+ritual.def+ritual.reflex,
         block:skillConfig('Fortitude').training?Math.max(0,base.block+(g.block||0)):0};
     }
     const guardTypes=['Balístico','Corte','Impacto','Perfuração','Eletricidade','Fogo','Frio','Químico','Mental','Conhecimento','Energia','Morte','Sangue','Medo','Geral'];
     function guardRD(type){
       const item=wornProtection(), name=norm((item?.name||'')+' '+(item?.modifications||''));
-      return guardTypes.indexOf(type)<4 && name.includes('pesada')?(name.includes('blindada')?5:2):0;
+      return guardTypes.indexOf(type)<4 ? (name.includes('pesada')?(name.includes('blindada')?5:2):0)+spellGuard().rd:0;
     }
     function setupGuard(){
       const box=el('details'), summary=el('summary','✎ Editar defesa e resistências'), totals=el('div','','note');
       box.id='guardEditor'; totals.id='guardTotals';
       box.append(summary);
       for(const [title,fields] of [['Ajustes manuais · somam aos valores automáticos', {defense:'Defesa',dodge:'Esquiva',block:'Bloqueio'}],
-          ['Resistência a dano · equipamento + ajuste',Object.fromEntries(guardTypes.map(t=>[t,t]))]]){
+          ['Resistência a dano · equipamento + rituais + ajuste',Object.fromEntries(guardTypes.map(t=>[t,t]))]]){
         const grid=el('div','','guardGrid');
         box.append(el('p',title,'note'),grid);
         for(const [key,label] of Object.entries(fields)){
@@ -5306,18 +5481,29 @@ globalThis.VigiliaCards = (() => {
       box.append(el('p','Esquiva exige Reflexos treinados. Bloqueio exige Fortitude treinada e reduz apenas o dano do ataque corpo a corpo bloqueado.','note'));
       const auto=el('div','','note');
       auto.id='guardAuto';
-      $('deskDefense').append(auto,totals,box);
+      const spells=el('details')
+      spells.id='guardSpells'
+      const clear=el('button','Terminar todos os efeitos')
+      clear.type='button'
+      clear.onclick=()=>{guardEffects.clear();showDefenses();renderSkills()}
+      spells.append(el('summary'),el('div',undefined,'guardChoices'),clear,el('small','Desconta os PE manualmente.'))
+      clear.className='guardClear'
+      $('deskDefense').append(auto,totals,spells,box);
+      new MutationObserver(showDefenses).observe($('chosenRituals'),{childList:true})
+      new MutationObserver(showDefenses).observe($('powers'),{childList:true})
       showDefenses();
     }
     function updateGuard(){
       if(!$('guardTotals'))return;
+      renderGuardSpells()
       const shield=wornProtection(true), armor=wornProtection();
       const parts=[], panel=$('guardAuto'), stats=defenses();
       const legacy=initial.profile==='S'?null:sheet.defense;
       const plus=n=>n<0?'−'+Math.abs(n):'+'+n;
       const agi=currentAttributes().AGI;
       const gear=armor?armorValue(armor):legacy?.equipment||0;
-      const others=stats.defense-10-agi-gear-armorValue(shield);
+      const ritual=spellGuard()
+      const others=stats.defense-10-agi-gear-armorValue(shield)-ritual.def;
       panel.replaceChildren();
       for(const slot of [false,true]){
         const current=slot?shield:armor, name=slot?'Escudo':'Proteção';
@@ -5333,9 +5519,10 @@ globalThis.VigiliaCards = (() => {
         panel.append(select);
       }
       panel.append(el('div',['Defesa 10','AGI '+plus(agi),armor||legacy?.armor||gear?(armor?.name||legacy?.armor||'Equipamento')+' '+plus(gear):'Sem proteção equipada',shield&&'Escudo '+plus(armorValue(shield)),others&&'Outros '+plus(others)].filter(Boolean).join(' · ')));
+      if(ritual.def||ritual.reflex)panel.append(el('div',['Rituais',ritual.def&&'Defesa '+plus(ritual.def),ritual.reflex&&'Reflexos '+plus(ritual.reflex)].filter(Boolean).join(' · ')))
       for(const [name,label,total] of [['Reflexos','Esquiva',stats.dodge-stats.defense],['Fortitude','Bloqueio',stats.block]]){
-        const {training,bonus}=skillConfig(name), extra=total-training-bonus;
-        panel.append(el('div',label+' · '+(training?(name==='Reflexos'?'Defesa '+stats.defense+' ':'')+name+' '+plus(training+bonus)+(extra?' · Ajustes '+plus(extra):''):name+' sem treino')));
+        const {training,bonus}=skillConfig(name), magic=name==='Reflexos'?ritual.reflex:0, extra=total-training-bonus-magic;
+        panel.append(el('div',label+' · '+(training?(name==='Reflexos'?'Defesa '+stats.defense+' ':'')+name+' '+plus(training+bonus+magic)+(extra?' · Ajustes '+plus(extra):''):name+' sem treino')));
       }
       for(const t of guardTypes){
         const rd=guardRD(t)+(extras.guard?.[t]||0);
@@ -5760,14 +5947,75 @@ globalThis.VigiliaCards = (() => {
       row.append(roll,edit,panel);
       update();
     }
+    // Ordem das colunas no catálogo 1.3: Normal, Discente, Verdadeiro.
+    // Uma versão pode ter efeitos independentes. Nunca somar alternativas.
+    const ritualDamageDice=new Map(Object.entries({
+      'Amaldiçoar Arma':['1d6','2d6','4d6'].map(f=>({'Extra da arma, se ainda não incluído':f})),
+      'Chamas do Caos':[{'Chamejar ou esquentar':'1d6','Chamas em movimento':'3d6'},'4d6','8d6'],
+      'Conhecendo o Medo':[{'Mental se resistir':'10d6'}],
+      'Consumir Manancial':[null,null,'3d6'],
+      'Contenção Fantasmagórica':[null,null,{'Por laço destruído':'2d6+2'}],
+      'Convocar o Algoz':[{'Se resistir':'6d6'}],
+      'Decadência':['2d8+2',{'Extra se acertares com a arma':'3d8+3'},'8d8+8'],
+      'Deflagração de Energia':[{'Multiplica o resultado por 10':'3d10'},null,{'Multiplica o resultado por 10':'3d10'}],
+      'Descarnar':[{'Direto':'6d8','Hemorragia':'2d8'},{'Direto':'10d8','Hemorragia':'4d8'},{'Extra por ataque':'4d8'}],
+      'Eletrocussão':['3d6','6d6','8d6'],
+      'Ferver Sangue':['4d8',null,'4d8'],
+      'Flagelo de Sangue':['10d6','10d6','10d6'],
+      'Hemofagia':['6d6',{'Extra se acertares com a arma':'6d6'},'4d6'],
+      'Inexistir':[['10d12+10','2d12'],['15d12+15','3d12'],['20d12+20','4d12']].map(([a,b])=>({'Se falhar':a,'Se resistir':b})),
+      'Invadir Mente':['6d6','10d6','10d6'].map(f=>({'Rajada mental':f})),
+      'Lâmina do Medo':[{'Se resistir':'10d8'}],
+      'Miasma Entrópico':['4d8','6d8','6d8'],
+      'Paradoxo':['6d6','4d6','13d6'],
+      'Perturbação':[null,{'Sofra':'3d8'}],
+      'Poeira da Podridão':['4d8',null,'4d8+16'],
+      'Polarização Caótica':[null,{'Por espaço de objeto duro ou por 3 m de colisão':'1d6'}],
+      'Presença do Medo':[{'Mental':'5d8','Medo':'5d8'}],
+      'Purgatório':['6d6'],
+      'Tecer Ilusão':[null,null,'6d6'],
+      'Tentáculos de Lodo':['4d6',null,'6d6'],
+      'Transfigurar Água':[{'Evaporar':'5d8'},null,{'Evaporar':'10d8'}],
+      'Transfigurar Terra':['10d6','10d6','10d6'].map(f=>({'Desabamento':f})),
+      'Vomitar Pestes':['5d12','5d12','5d12']
+    }).map(([name,values])=>[norm(name),values]))
+    function catalogDamage(card,item,version,index){
+      const custom=item.id?.startsWith('local-')
+      const name=norm(item.name.split(' · ')[0].trim())
+      const effect=custom ? (!index && item.formula) : ritualDamageDice.get(name)?.[index]
+      if(!effect)return
+      const options=typeof effect==='string'?{'':effect}:effect
+      for(const [condition,formula] of Object.entries(options)){
+        if(!validFormula(formula))continue
+        const label=[custom?'Rolar efeito':'Rolar dano',condition].filter(Boolean).join(' · ')
+        const button=el('button',custom?'Rolar efeito':'Rolar dano','ritualDamage')
+        button.append(el('b',' '+formula))
+        button.setAttribute('aria-label',[version,label,formula].join(' · '))
+        button.type='button'
+        button.onclick=()=>launch([item.name,version,label].join(' · '),formula,'ritual',0,'quickError','ritual')
+        if(condition){
+          const note=el('small',condition,'damageCondition')
+          if(Object.keys(options).length===1)note.classList.add('singleCondition')
+          card.append(note)
+        }
+        card.append(button)
+      }
+    }
     function catalogChecks(card,item){
       const variants=item.ritualInfo?.variants||item.variants||{};
-      for(const version of ['Normal','Discente','Verdadeiro']){
+      for(const [index,version] of ['Normal','Discente','Verdadeiro'].entries()){
         const v=variants[version];
         if(!v&&version!=='Normal')continue;
         const cost=v?v.total:item.cost;
-        card.append(el('strong',version+(costKnown(cost)?' · '+cost+' PE':'')));
-        ritualChecks(card,item.name,version,cost,item.element);
+        const box=el('div',undefined,'ritualRolls')
+        box.setAttribute('role','group')
+        box.setAttribute('aria-label',item.name+' · '+version)
+        const heading=el('strong',version)
+        if(costKnown(cost))heading.append(el('span',cost+' PE'))
+        box.append(heading)
+        ritualChecks(box,item.name,version,cost,item.element)
+        if(initial.generic)catalogDamage(box,item,version,index)
+        card.append(box)
       }
     }
     const ritualBriefs=new Map([
@@ -6212,7 +6460,7 @@ globalThis.VigiliaCards = (() => {
               text.style.whiteSpace='pre-line'
               b.textContent='Gerir no catálogo'
               card.append(title,text,b)
-              return card
+              return markAbility(card,{...item,description})
             }
           }));
         }
@@ -6483,6 +6731,56 @@ globalThis.VigiliaCards = (() => {
       };
     }
 
+    const passiveNames=new Set(norm([
+      'Dedicação|Escolhido pelo Outro Lado|Lâmina Maldita|Aumento de Atributo|Ritual Potente',
+      'Golpe Pesado|Mão Pesada|Técnica Letal|Iniciativa Aprimorada|Mira de Elite|Para Bellum',
+      'Balística Avançada|A Favorita|Máquina de Matar|Atirar para Matar|Grau de Treinamento',
+      'Inventário Otimizado|Casca Grossa|Técnica Medicinal|Calejado|Ferramenta Favorita',
+      'Cicatrizes Psicológicas|Saber Ampliado|Mente Sã|Gatuno|Sangue de Ferro|Sensitivo',
+      'Precognição|Visão do Oculto|Golpe de Sorte|Artista Marcial|Reflexos Defensivos',
+      'Tanque de Guerra|Tiro Certeiro|Mochila de Utilidades|Ninja Urbano|Primeira Impressão',
+      'Especialista em Elemento|Ferramentas Paranormais|Envolto em Mistério|Proteção Pesada',
+      'Armamento Pesado|Resistir a Conhecimento|Resistir a Energia|Resistir a Morte|Resistir a Sangue'
+    ].join('|')).split('|'))
+    function markAbility(card, item, passive=false) {
+      const name=norm(item.name||'').replace(/^nex \d+% — /,'')
+      const cost=item.cost ?? item.pe
+      const text=norm([item.conditions,item.description,item.effect].filter(Boolean).join(' '))
+      const paid=Number(cost)>0 || /[1-9]\d* PE/i.test(String(cost)) ||
+        ['perito','ecletico','ataque especial','inspirar confianca','ataque furtivo'].includes(name) ||
+        (!passiveNames.has(name) && /\b(?:gastar|gaste|gastando|pagar|pague|custa) [^.!?\n]{0,48}?(?:[1-9]\d*|um)\s*pe\b/i.test(text))
+      const free=['contra-ataque','combater com duas armas'].includes(name)
+      const automatic=passive || item.duration==='passive' || item.passive===true ||
+        passiveNames.has(name) || /^passiva\b/.test(text.trim())
+      card.dataset.abilityGroup=paid?'paid':free?'free':automatic?'passive':
+        cost===0||cost==='0'||cost==='0 PE'?'free':'unknown'
+      return card
+    }
+
+    function groupAbilities(list) {
+      // Keep each source intact so edits, catalogue refreshes and shortcuts still work.
+      const groups=[['passive','Passivas'],['paid','Gastam PE'],['free','Sem custo de PE'],['unknown','Custo por indicar']]
+      const headings=groups.map(([key,label],i)=>{
+        const heading=el('h3',label)
+        heading.style.cssText='order:'+i*2+';margin:12px 0 2px;font-size:1rem'
+        list.append(heading)
+        return heading
+      })
+      const update=()=>{
+        const visible=new Set()
+        for(const card of list.querySelectorAll('.entrySource > [data-ability-group]')){
+          const index=groups.findIndex(([key])=>key===card.dataset.abilityGroup)
+          card.style.order=index*2+1
+          if(!card.hidden&&!card.classList.contains('filteredOut'))visible.add(index)
+        }
+        headings.forEach((h,i)=>h.hidden=!visible.has(i))
+      }
+      const observer=new MutationObserver(update)
+      for(const source of list.querySelectorAll('.entrySource'))
+        observer.observe(source,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden']})
+      update()
+    }
+
     function filterDesk() {
       const page = deskPage(deskView);
       const search = page.querySelector('.addRow input');
@@ -6599,6 +6897,7 @@ globalThis.VigiliaCards = (() => {
           node.style.display='contents'
           list.append(node)
         }
+        if(view==='abilities')groupAbilities(list)
         const empty=()=>{
           const hasCards=!!list.querySelector('.entrySource > :not(p)')
           for(const note of list.querySelectorAll('.entrySource > p.muted'))note.hidden=hasCards
@@ -6925,10 +7224,81 @@ globalThis.VigiliaCards = (() => {
         editStrike({...a,title:a.title+' · cópia'});
       });
     }
+    // O ritual dura uma cena. Nunca gravar os dados extra na arma.
+    let deathWeapon=null, deathVersion=0
+    function deathBlade(root){
+      if(!/^akira\s+sato$/.test(norm(character.name||'').trim()) || initial.profile==='L')return
+      const card=el('article',undefined,'record strike')
+      root.append(card)
+      card.append(el('h3','Amaldiçoar Arma · Morte'))
+      const weapons=striking().filter(a=>validStrike(a)&&a.parts.length<8)
+      if(!weapons.length){
+        card.append(el('p','Cria primeiro o ataque normal da arma, sem os dados de Morte.','note'),
+          attackAction('Criar ataque da arma',()=>editStrike()))
+        return
+      }
+      const blade=Number(character.nex)>=10 &&
+        (norm(character.path||'').trim()==='lamina paranormal'||hasCombatPower('Lâmina Maldita'))
+      const affinity=progress.levels.find(l=>l.affinity)?.affinity
+      const variants=[['Normal',1,1],['Discente',2,3],['Verdadeiro',4,6]]
+      const choices=el('select'),levels=el('select')
+      choices.setAttribute('aria-label','Arma a amaldiçoar')
+      levels.setAttribute('aria-label','Versão de Amaldiçoar Arma')
+      weapons.forEach((a,i)=>choices.add(new Option(a.title,i)))
+      variants.forEach(([name,n,cost],i)=>{
+        const reason=ritualCircleAccess()<i+1?'Requer '+(i+1)+'º círculo':
+          i===2&&norm(affinity||'')!=='morte'?'Requer afinidade com Morte':
+          cost>Number(turnLimit())?'Excede PE por turno':''
+        const option=new Option([name,cost+' PE','+'+n+'d6',reason].filter(Boolean).join(' · '),i)
+        option.disabled=!!reason
+        levels.add(option)
+      })
+      if(!weapons.includes(deathWeapon)||levels.options[deathVersion].disabled)deathWeapon=null
+      if(levels.options[deathVersion].disabled)deathVersion=0
+      choices.selectedIndex=Math.max(0,weapons.indexOf(deathWeapon))
+      levels.selectedIndex=deathVersion
+      levels.disabled=choices.disabled=!!deathWeapon
+      const row=el('div',undefined,'row')
+      row.append(choices,levels,attackAction(deathWeapon?'Terminar efeito':'Ativar na arma',()=>{
+        deathWeapon=deathWeapon?null:weapons[choices.selectedIndex]
+        deathVersion=levels.selectedIndex
+        renderArsenal()
+      }))
+      card.append(row)
+      if(!deathWeapon){
+        card.append(el('p','Escolhe a arma sem o bónus de Morte. Ao conjurar, desconta os PE uma vez. Dura até ao fim da cena.','note'))
+        return
+      }
+      const base=deathWeapon,index=deathVersion
+      const [version,n,cost]=variants[index]
+      const title=(blade?'Lâmina Maldita':'Arma amaldiçoada')+' · '+base.title
+      const weapon={...base,...(blade?{attr:'INT',skill:'Ocultismo'}:{}),
+        parts:[...base.parts,{dice:n+'d6',type:'Morte',multiply:false}]}
+      card.append(el('h3',title),el('p',(blade?'INT + Ocultismo · ':'')+'+'+n+'d6 de Morte, mesmo no crítico.','note'))
+      let v
+      try{v=strikeValues(weapon)}catch(e){card.append(el('p',e.message,'error'));return}
+      const actions=el('div',undefined,'rollgrid')
+      function fire(kind){
+        if(deathWeapon!==base||index!==deathVersion||!striking().includes(base))return
+        const now=strikeValues(weapon),hit=kind==='attack',damage=now[kind]
+        launch(title+' · '+(hit?'Ataque':kind==='normal'?'Dano':'Crítico'),hit?now.attack:damage.formula,
+          hit?'attack':'damage',hit?base.cost:0,'strikeError',hit?'attack':'damage',{
+            weaponMode:true,threatMinimum:now.threat,maximum:base.maximum&&kind==='critical',
+            effectCost:version+' · '+cost+' PE na ativação',modifiers:hit?now.hit:now.harm,
+            diceLabels:hit?{0:[weapon.attr,weapon.skill].filter(Boolean).join(' · ')}:weapon.parts.map(p=>p.type),
+            damageDice:damage?.components,repeatWeapon:()=>fire(kind)
+          })
+      }
+      actions.append(rollButton('Atacar',v.attack,()=>fire('attack'),true),
+        rollButton('Dano',v.normal.formula,()=>fire('normal')),
+        rollButton('Crítico',base.maximum?String(calculateMaximum(v.critical.formula).total):v.critical.formula,()=>fire('critical')))
+      card.append(actions,el('p','Ataca primeiro. Se acertares, rola dano. Se for crítico ('+v.threat+'+), usa Crítico em vez de Dano.','note'))
+    }
     function renderArsenal(){
       const root=$('customStrikes');
       if(!root) return;
       root.replaceChildren();
+      deathBlade(root)
       for(const [index,a] of striking().entries()){
         const card=el('article',undefined,'record strike');
         root.append(card);
