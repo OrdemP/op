@@ -250,6 +250,8 @@
     .quick-roll .error { flex-basis: 100%; }
 
     .roll-summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .roll-summary > div { min-width: 0; }
+    .roll-summary > .total { flex: none; white-space: nowrap; }
     .roll-summary h3, .roll-formula { overflow-wrap: anywhere; }
     .total { font-size: 36px; line-height: 1.1; font-weight: 780; font-variant-numeric: tabular-nums; }
     .roll-details, .dice { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
@@ -586,7 +588,7 @@
     .roll-dialog-content { padding: clamp(12px, 3vw, 22px); }
     .roll-dialog-content .roll-summary { align-items: flex-start; margin-bottom: 12px; }
     .roll-dialog-content .roll-summary h2 { font-size: clamp(18px, 4vw, 24px); overflow-wrap: anywhere; }
-    .roll-dialog-content .total { font-size: clamp(38px, 9vw, 62px); color: var(--fg); overflow-wrap: anywhere; }
+    .roll-dialog-content .total { font-size: clamp(38px, 9vw, 62px); color: var(--fg); }
     .roll-dialog-content .dice { gap: 7px; }
     .roll-dialog-content .die { width: 47px; height: 47px; font-size: 17px; }
     .roll-dialog-content .die .icon {
